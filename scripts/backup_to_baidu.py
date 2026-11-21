@@ -214,18 +214,26 @@ def cleanup_old_backups(token: str, dir_path: str, keep_count: int = 7) -> int:
     backup_files = [f for f in files if f.get("server_filename", "").startswith("baostock_backup_")]
     if len(backup_files) <= keep_count:
         return 0
-    backup_files.sort(key=lambda x: x.get("mtime", 0), reverse=True)
+    # The list API returns server_mtime/local_mtime, never "mtime"; sorting by a
+    # missing key left the list in API order (oldest first) and made this delete
+    # the NEWEST backups, including the file just uploaded.
+    backup_files.sort(
+        key=lambda x: x.get("server_mtime") or x.get("local_mtime") or x.get("mtime") or 0,
+        reverse=True)
     deleted = 0
     for f in backup_files[keep_count:]:
         filename = f.get("server_filename")
         if filename:
             logger.info(f"Deleting old backup: {filename}")
             try:
-                requests.post(FILE_API_URL,
+                resp = requests.post(FILE_API_URL,
                     params={"access_token": token, "method": "filemanager", "opera": "delete", "openapi": "xpansdk"},
                     data={"filelist": json.dumps([f"{dir_path}/{filename}"])},
                     timeout=30)
-                deleted += 1
+                if resp.json().get("errno") == 0:
+                    deleted += 1
+                else:
+                    logger.warning(f"Failed to delete {filename}: {resp.json()}")
             except Exception as e:
                 logger.warning(f"Failed to delete {filename}: {e}")
     return deleted
