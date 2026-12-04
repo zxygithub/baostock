@@ -10,7 +10,7 @@
 # ---------------------------------------------------------------------------
 api:
   socket_timeout: 30  # seconds for socket recv/connect
-  daily_request_limit: 46000  # daily API request limit
+  daily_request_limit: 48000  # daily API request limit
   min_request_interval: 0.30  # seconds floor between API requests (throttle); <=0 disables
   blacklist_backoff_minutes: 120  # data/.blacklisted 退避窗口(分钟);monitor 亦从 config_loader 读此值
 
@@ -24,13 +24,15 @@ download:
   kline:
     daily:
       enabled: true
-      start_date: "1990-12-19"  # BaoStock market inception date
+      start_date: "2000-01-01"  # BaoStock market inception date
       adjustflags: [1, 2, 3]  # 1: post-adjust, 2: pre-adjust, 3: no adjust
     weekly:
       enabled: true
+      start_date: "2000-01-01"  # BaoStock market inception date
       adjustflags: [1, 2, 3]
     monthly:
       enabled: true
+      start_date: "2000-01-01"  # BaoStock market inception date
       adjustflags: [1, 2, 3]
     minute:
       enabled: false  # disabled by default (large data volume)
@@ -77,7 +79,7 @@ download:
 # Stock filtering and batch processing
 # ---------------------------------------------------------------------------
 stocks:
-  filter: "type=1 AND status=1"  # SQL filter for stock selection
+  filter: "type in ('1','5') AND status='1'"  # SQL filter for stock selection
   batch_size: 200  # stocks per batch; also the pacing window (pause once per N API requests)
   batch_sleep: 1  # seconds to pause after each pacing window (K-line/dividend/adjust/report)
 
@@ -87,5 +89,5 @@ stocks:
 # Sensitive credentials (smtp_server, smtp_port, sender, password, receiver)
 # should be set in .env file. Only the enabled switches stay here.
 email:
-  enabled: true        # daily_report.py 日报开关
-  backup_notify: true  # backup_to_baidu.py 备份结果通知开关
+  enabled: false        # daily_report.py 日报开关
+  backup_notify: false  # backup_to_baidu.py 备份结果通知开关
