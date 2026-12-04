@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from src.config import DB_PATH, DAILY_SHUTDOWN_TIME
-from src.config_loader import is_download_enabled
+from src.config_loader import is_download_enabled, get_stock_filter
 from src.db_manager import DBManager
 from src.utils import blacklist
 from src.utils.helpers import run_main_with_report, setup_logging
@@ -62,8 +62,9 @@ def main():
         logger.info(f"Proceeding with K-line update.")
 
         conn = sqlite3.connect(str(DB_PATH))
+        stock_filter = get_stock_filter()
         rows = conn.execute(
-            "SELECT code FROM stock_basic WHERE type = 1 AND status = 1"
+            f"SELECT code FROM stock_basic WHERE {stock_filter}"
         ).fetchall()
         codes = sorted(row[0] for row in rows)
         conn.close()
