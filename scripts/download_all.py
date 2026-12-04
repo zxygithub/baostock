@@ -16,6 +16,7 @@ from src.config_loader import (
     get_reports_start_date,
     get_minute_frequencies,
     is_download_enabled,
+    get_stock_filter,
 )
 from src.utils import blacklist
 from src.db_manager import DBManager
@@ -49,10 +50,13 @@ def _get_stock_codes(db_path: Path, codes_file: str | None = None, logger=None):
     import sqlite3
 
     conn = sqlite3.connect(str(db_path))
-    cursor = conn.execute("SELECT code FROM stock_basic WHERE type = 1")
+    stock_filter = get_stock_filter()
+    cursor = conn.execute(f"SELECT code FROM stock_basic WHERE {stock_filter}")
     codes = [row[0] for row in cursor.fetchall()]
     conn.close()
-    logger.info(f"Loaded {len(codes)} stock codes from database")
+    logger.info(
+        f"Loaded {len(codes)} stock codes from database (filter: {stock_filter})"
+    )
     return codes
 
 

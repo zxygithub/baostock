@@ -94,6 +94,15 @@ def get_stocks_config() -> dict[str, Any]:
     return config.get("stocks", {})
 
 
+def get_stock_filter() -> str:
+    """Get SQL WHERE filter for stock selection (no leading WHERE keyword).
+
+    Used by download_all.py / update_daily.py to pick which securities to
+    download. Defaults to "type=1 AND status=1" (listed stocks only).
+    """
+    return get_stocks_config().get("filter", "type=1 AND status=1")
+
+
 def get_batch_size() -> int:
     """Get batch size for downloads."""
     return get_stocks_config().get("batch_size", 200)
